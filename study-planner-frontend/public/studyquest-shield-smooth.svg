@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 580" role="img" aria-labelledby="title desc">
+  <title id="title">StudyQuest shield</title>
+  <desc id="desc">A smooth violet shield containing an open white and lavender book with a green achievement star.</desc>
+  <defs>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9B5CFF"/>
+      <stop offset=".48" stop-color="#7137F4"/>
+      <stop offset="1" stop-color="#4F46E5"/>
+    </linearGradient>
+    <linearGradient id="face" x1=".12" y1="0" x2=".82" y2="1">
+      <stop offset="0" stop-color="#30249B"/>
+      <stop offset="1" stop-color="#17106F"/>
+    </linearGradient>
+    <linearGradient id="star" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#00D9A0"/>
+      <stop offset="1" stop-color="#10B981"/>
+    </linearGradient>
+    <linearGradient id="page" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F4F0FF"/>
+    </linearGradient>
+    <linearGradient id="pageShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D8C7FF"/>
+      <stop offset="1" stop-color="#A78BFA"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Smooth, continuous shield rim -->
+  <path d="M275 8
+           C284 8 292 10 302 14
+           L510 94
+           C531 102 543 121 543 144
+           L543 283
+           C543 399 474 493 294 570
+           C282 575 268 575 256 570
+           C76 493 7 399 7 283
+           L7 144
+           C7 121 19 102 40 94
+           L248 14
+           C258 10 266 8 275 8Z"
+        fill="url(#rim)"/>
+
+  <!-- Inner shield face -->
+  <path d="M275 47
+           L491 130
+           C502 134 509 145 509 158
+           L509 282
+           C509 382 448 465 275 542
+           C102 465 41 382 41 282
+           L41 158
+           C41 145 48 134 59 130
+           L275 47Z"
+        fill="url(#face)"/>
+
+  <!-- Achievement star and subtle rays -->
+  <path d="M275 111
+           L293 148
+           L334 154
+           C339 155 341 161 337 165
+           L307 194
+           L314 235
+           C315 241 309 245 304 242
+           L275 222
+           L246 242
+           C241 245 235 241 236 235
+           L243 194
+           L213 165
+           C209 161 211 155 216 154
+           L257 148Z"
+        fill="url(#star)"/>
+  <path d="M178 158 L198 180 M151 192 L181 204 M372 180 L392 158 M389 204 L419 192"
+        fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- Open book: left and right pages -->
+  <path d="M111 232
+           C168 220 224 235 275 279
+           C326 235 382 220 439 232
+           L439 350
+           C379 338 324 354 275 405
+           C226 354 171 338 111 350Z"
+        fill="url(#page)"/>
+  <path d="M111 310
+           C172 300 225 320 275 367
+           C325 320 378 300 439 310
+           L439 352
+           C379 341 325 357 275 405
+           C225 357 171 341 111 352Z"
+        fill="url(#pageShade)"/>
+  <path d="M111 348
+           C171 337 225 354 275 405
+           C325 354 379 337 439 348
+           L439 376
+           C379 366 325 382 275 433
+           C225 382 171 366 111 376Z"
+        fill="#7C3AED"/>
+  <path d="M275 279 L275 405" fill="none" stroke="#E8DEFF" stroke-width="5" stroke-linecap="round"/>
+  <path d="M130 251 C180 244 222 258 254 282 M420 251 C370 244 328 258 296 282"
+        fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity=".75"/>
+</svg>

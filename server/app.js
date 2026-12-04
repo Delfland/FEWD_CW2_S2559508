@@ -3,6 +3,7 @@ import cors from "cors";
 
 import taskRoutes from "./routes/tasks.js";
 import userRoutes from "./routes/users.js";
+import { removeLegacyActualHours } from "./db/database.js";
 
 const app = express();
 
@@ -19,6 +20,8 @@ app.get("/", (req, res) => {
 });
 
 const PORT = 3000;
+
+await removeLegacyActualHours();
 
 app.listen(PORT, () =>
   console.log(`Server running on http://localhost:${PORT}`)

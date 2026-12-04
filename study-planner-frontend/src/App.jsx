@@ -4,7 +4,8 @@ import { useContext } from "react";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
-import { AuthContext } from "./context/AuthContext";
+import TaskDetail from "./pages/TaskDetail";
+import { AuthContext } from "./context/authContext";
 
 // ✅ Protected Route Component
 const ProtectedRoute = ({ children }) => {
@@ -31,6 +32,14 @@ const App = () => {
           element={
             <ProtectedRoute>
               <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/tasks/:id"
+          element={
+            <ProtectedRoute>
+              <TaskDetail />
             </ProtectedRoute>
           }
         />

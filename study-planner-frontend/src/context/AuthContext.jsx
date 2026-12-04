@@ -1,8 +1,7 @@
-import { createContext, useState } from "react";
+import { useState } from "react";
+import { AuthContext } from "./authContext";
 
-export const AuthContext = createContext();
-
-export const AuthProvider = ({ children }) => {
+const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(localStorage.getItem("token"));
 
   const login = (token) => {
@@ -17,3 +16,5 @@ export const AuthProvider = ({ children }) => {
     </AuthContext.Provider>
   );
 };
+
+export default AuthProvider;
