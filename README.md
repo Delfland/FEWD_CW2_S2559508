@@ -40,23 +40,24 @@ study-planner-frontend/       React application
 
 ## Local Setup
 
-### 1. Configure the API
+### 1. Navigate to server
 
 From the repository root:
 
 ```bash
-npm install
+cd server
 ```
 
-### 2. Start the API
+### 2. Start the server
 
 In the `server` directory:
 
 ```bash
+npm install
 npm start
 ```
 
-The API runs at `http://localhost:3000`.
+The server runs at `http://localhost:3000`.
 
 ### 3. Start the frontend
 
