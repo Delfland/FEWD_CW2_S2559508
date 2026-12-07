@@ -1,55 +1,69 @@
 import express from "express";
-import jwt from "jsonwebtoken";
-import bcrypt from "bcrypt";
-import { createUser, findUser } from "../models/userModel.js";
-import { authenticate } from "../middleware/auth.js";
+import { UserModel } from "../models/userModel.js";
+import {
+  clearAuthCookie,
+  createAuthToken,
+  attachAuthUser,
+  requireAuth,
+  setAuthCookie,
+} from "../middleware/auth.js";
 import { getAchievementsForUser } from "../models/achievementModel.js";
 
 const router = express.Router();
-const SECRET = "supersecretkey";
 
-router.get("/achievements", authenticate, async (req, res) => {
+router.get("/achievements", requireAuth, async (req, res) => {
   try {
-    const achievements = await getAchievementsForUser(req.user.userId);
-    res.json(achievements);
+    const achievements = await getAchievementsForUser(req.user._id);
+    return res.json(achievements);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: err.message });
   }
 });
 
-// ✅ REGISTER
+router.get("/me", attachAuthUser, (req, res) => {
+  return res.json({ user: UserModel.sanitize(req.user) });
+});
+
+router.post("/logout", (req, res) => {
+  clearAuthCookie(res);
+  return res.json({ authenticated: false });
+});
+
 router.post("/register", async (req, res) => {
   try {
-    const hashedPassword = await bcrypt.hash(req.body.password, 10);
-
-    const user = await createUser({
-      username: req.body.username,
-      password: hashedPassword,
+    const user = await UserModel.create({
+      name: req.body?.name,
+      email: req.body?.email,
+      password: req.body?.password,
     });
-
-    res.json(user);
+    return res.status(201).json(user);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    const status = err.message.includes("already exists") ? 409 : 400;
+    return res.status(status).json({ error: err.message });
   }
 });
 
-// ✅ LOGIN
 router.post("/login", async (req, res) => {
-  const user = await findUser({ username: req.body.username });
+  try {
+    const identifier = req.body?.email || req.body?.username;
+    if (typeof identifier !== "string" || !identifier.trim()) {
+      return res.status(400).json({ error: "Email and password are required" });
+    }
 
-  if (!user) {
-    return res.status(401).json({ error: "Invalid login" });
+    const user = identifier.includes("@")
+      ? await UserModel.findByEmail(identifier)
+      : await UserModel.findByUsername(identifier);
+
+    if (!user || !(await UserModel.verifyPassword(user, req.body?.password))) {
+      return res.status(401).json({ error: "Invalid login" });
+    }
+
+    const token = createAuthToken(user);
+    setAuthCookie(res, token);
+    return res.json({ user: UserModel.sanitize(user) });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
   }
-
-  const valid = await bcrypt.compare(req.body.password, user.password);
-
-  if (!valid) {
-    return res.status(401).json({ error: "Invalid login" });
-  }
-
-  const token = jwt.sign({ userId: user._id }, SECRET, { expiresIn: "1h" });
-
-  res.json({ token });
 });
 
 export default router;

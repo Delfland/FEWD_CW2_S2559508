@@ -7,7 +7,14 @@ const formatLogDate = (date) => {
   return `${day}-${month}-${year}`;
 };
 
-const TimeStudiedCard = ({ task, isSaving, error, onSubmit, onDeleteLog }) => {
+const TimeStudiedCard = ({
+  task,
+  isSaving,
+  error,
+  onSubmit,
+  onDeleteLog,
+  onComplete,
+}) => {
   const [isFormVisible, setIsFormVisible] = useState(false);
   const timeLogs = Array.isArray(task.timeLogs)
     ? task.timeLogs
@@ -62,13 +69,23 @@ const TimeStudiedCard = ({ task, isSaving, error, onSubmit, onDeleteLog }) => {
       <div className="py-4">
         {task.status !== "completed" &&
           (!isFormVisible ? (
-            <button
-              className="rounded-lg bg-deep-indigo px-4 py-2 text-sm font-semibold text-white hover:bg-bright-violet"
-              onClick={() => setIsFormVisible(true)}
-              type="button"
-            >
-              Log time
-            </button>
+            <div className="flex flex-wrap gap-3">
+              <button
+                className="rounded-lg bg-deep-indigo px-4 py-2 text-sm font-semibold text-white hover:bg-bright-violet"
+                onClick={() => setIsFormVisible(true)}
+                type="button"
+              >
+                Log time
+              </button>
+              <button
+                className="rounded-lg border border-deep-indigo px-4 py-2 text-sm font-semibold text-deep-indigo hover:bg-deep-indigo/5 disabled:cursor-not-allowed disabled:opacity-60"
+                disabled={isSaving}
+                onClick={onComplete}
+                type="button"
+              >
+                Complete Task
+              </button>
+            </div>
           ) : (
             <TimeStudiedForm
               error={error}

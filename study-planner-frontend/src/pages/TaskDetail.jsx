@@ -1,6 +1,6 @@
-import { useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { AuthContext } from "../context/authContext";
+import LogoutButton from "../components/LogoutButton";
 import { deleteTask, getTask, getTasks, updateTask } from "../services/api";
 import DeleteTaskDialog from "../components/DeleteTaskDialog";
 import TaskDetailsCard from "../components/TaskDetailsCard";
@@ -19,22 +19,26 @@ const toDateInputValue = (value) => {
 
 const TaskDetail = () => {
   const { id } = useParams();
-  const { token } = useContext(AuthContext);
   const navigate = useNavigate();
   const [task, setTask] = useState(null);
-  const [error, setError] = useState("");
+  const [errors, setErrors] = useState({
+    task: "",
+    edit: "",
+    tags: "",
+    study: "",
+    delete: "",
+  });
+  const setError = (key, message) => {
+    setErrors((currentErrors) => ({ ...currentErrors, [key]: message }));
+  };
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [editError, setEditError] = useState("");
   const [draft, setDraft] = useState(null);
   const [existingModules, setExistingModules] = useState(["General"]);
   const [existingTags, setExistingTags] = useState([]);
-  const [tagLoadError, setTagLoadError] = useState("");
   const [isSavingStudy, setIsSavingStudy] = useState(false);
-  const [studyError, setStudyError] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
-  const [deleteError, setDeleteError] = useState("");
   const [unlockedAchievements, setUnlockedAchievements] = useState([]);
 
   useEffect(() => {
@@ -42,16 +46,16 @@ const TaskDetail = () => {
 
     const loadTask = async () => {
       try {
-        const data = await getTask(id, token);
+        const data = await getTask(id);
         if (active) setTask(data);
       } catch (err) {
-        if (active) setError(err.message);
+        if (active) setError("task", err.message);
       }
     };
 
     const loadExistingTags = async () => {
       try {
-        const tasks = await getTasks(token);
+        const tasks = await getTasks();
         if (active) {
           setExistingModules([
             ...new Set(
@@ -72,7 +76,7 @@ const TaskDetail = () => {
           ]);
         }
       } catch (err) {
-        if (active) setTagLoadError(err.message);
+        if (active) setError("tags", err.message);
       }
     };
 
@@ -82,7 +86,7 @@ const TaskDetail = () => {
     return () => {
       active = false;
     };
-  }, [id, token]);
+  }, [id]);
 
   const startEditing = () => {
     setDraft({
@@ -95,33 +99,29 @@ const TaskDetail = () => {
       estimatedHours: task.estimatedHours ?? 0,
       tags: task.tags || [],
     });
-    setEditError("");
+    setError("edit", "");
     setIsEditing(true);
   };
 
   const cancelEditing = () => {
     setIsEditing(false);
-    setEditError("");
+    setError("edit", "");
   };
 
   const saveChanges = async (event) => {
     event.preventDefault();
     setIsSaving(true);
-    setEditError("");
+    setError("edit", "");
 
     try {
-      const updatedTask = await updateTask(
-        id,
-        {
-          ...draft,
-          title: draft.title.trim(),
-          description: draft.description.trim(),
-          module: draft.module.trim(),
-          deadline: draft.deadline || null,
-          estimatedHours: Number(draft.estimatedHours),
-        },
-        token
-      );
+      const updatedTask = await updateTask(id, {
+        ...draft,
+        title: draft.title.trim(),
+        description: draft.description.trim(),
+        module: draft.module.trim(),
+        deadline: draft.deadline || null,
+        estimatedHours: Number(draft.estimatedHours),
+      });
       setTask(updatedTask);
       setUnlockedAchievements(updatedTask.unlockedAchievements || []);
       setExistingModules((currentModules) => [
@@ -137,7 +137,7 @@ const TaskDetail = () => {
       ]);
       setIsEditing(false);
     } catch (err) {
-      setEditError(err.message);
+      setError("edit", err.message);
     } finally {
       setIsSaving(false);
     }
@@ -149,7 +149,7 @@ const TaskDetail = () => {
 
   const saveStudyLog = async ({ timeLog, notes }) => {
     setIsSavingStudy(true);
-    setStudyError("");
+    setError("study", "");
 
     try {
       const updates = { notes };
@@ -160,15 +160,11 @@ const TaskDetail = () => {
         }
       }
 
-      const updatedTask = await updateTask(
-        id,
-        updates,
-        token
-      );
+      const updatedTask = await updateTask(id, updates);
       setTask(updatedTask);
       return true;
     } catch (err) {
-      setStudyError(err.message);
+      setError("study", err.message);
       return false;
     } finally {
       setIsSavingStudy(false);
@@ -177,14 +173,29 @@ const TaskDetail = () => {
 
   const deleteStudyLog = async (timeLogIndex) => {
     setIsSavingStudy(true);
-    setStudyError("");
+    setError("study", "");
 
     try {
       const timeLogs = task.timeLogs.filter((_, index) => index !== timeLogIndex);
-      const updatedTask = await updateTask(id, { timeLogs }, token);
+      const updatedTask = await updateTask(id, { timeLogs });
       setTask(updatedTask);
     } catch (err) {
-      setStudyError(err.message);
+      setError("study", err.message);
+    } finally {
+      setIsSavingStudy(false);
+    }
+  };
+
+  const completeTask = async () => {
+    setIsSavingStudy(true);
+    setError("study", "");
+
+    try {
+      const updatedTask = await updateTask(id, { status: "completed" });
+      setTask(updatedTask);
+      setUnlockedAchievements(updatedTask.unlockedAchievements || []);
+    } catch (err) {
+      setError("study", err.message);
     } finally {
       setIsSavingStudy(false);
     }
@@ -193,13 +204,13 @@ const TaskDetail = () => {
   const handleDeleteTask = async () => {
     setIsConfirmingDelete(false);
     setIsDeleting(true);
-    setDeleteError("");
+    setError("delete", "");
 
     try {
-      await deleteTask(id, token);
+      await deleteTask(id);
       navigate("/dashboard");
     } catch (err) {
-      setDeleteError(err.message);
+      setError("delete", err.message);
     } finally {
       setIsDeleting(false);
     }
@@ -216,7 +227,7 @@ const TaskDetail = () => {
         }
       />
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-4">
           <div className="flex items-center gap-3">
             <img
               className="size-12 object-contain"
@@ -228,16 +239,19 @@ const TaskDetail = () => {
               <p className="text-xs text-slate-500">Turn learning into achievement</p>
             </div>
           </div>
-          <Link className="text-sm font-semibold text-deep-indigo hover:text-bright-violet" to="/dashboard">
-            Back to study plan
-          </Link>
+          <div className="ml-auto flex items-center gap-4">
+            <Link className="text-sm font-semibold text-deep-indigo hover:text-bright-violet" to="/dashboard">
+              Back to study plan
+            </Link>
+            <LogoutButton />
+          </div>
         </div>
       </header>
 
       <main className="mx-auto max-w-3xl px-6 py-10">
-        {error ? (
+        {errors.task ? (
           <section className="rounded-2xl bg-white p-8 shadow-sm ring-1 ring-slate-200">
-            <p className="text-red-600" role="alert">{error}</p>
+            <p className="text-red-600" role="alert">{errors.task}</p>
             <button
               className="mt-5 font-semibold text-deep-indigo hover:text-bright-violet"
               onClick={() => navigate("/dashboard")}
@@ -271,9 +285,9 @@ const TaskDetail = () => {
               {!isEditing && (
                 <p className="mt-2 text-slate-600">{task.description || "No description provided."}</p>
               )}
-              {deleteError && (
+              {errors.delete && (
                 <p className="mt-3 text-sm text-red-600" role="alert">
-                  {deleteError}
+                  {errors.delete}
                 </p>
               )}
             </div>
@@ -292,23 +306,24 @@ const TaskDetail = () => {
               {isEditing && (
                 <TaskDetailsForm
                   draft={draft}
-                  error={editError}
+                  error={errors.edit}
                   existingModules={existingModules}
                   existingTags={existingTags}
                   isSaving={isSaving}
                   onCancel={cancelEditing}
                   onChange={updateDraft}
                   onSubmit={saveChanges}
-                  tagLoadError={tagLoadError}
+                  tagLoadError={errors.tags}
                 />
               )}
             </TaskDetailsCard>
 
             <TimeStudiedCard
-              error={studyError}
+              error={errors.study}
               isSaving={isSavingStudy}
               onSubmit={saveStudyLog}
               onDeleteLog={deleteStudyLog}
+              onComplete={completeTask}
               task={task}
             />
           </>

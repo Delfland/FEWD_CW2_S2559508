@@ -7,26 +7,34 @@ import Dashboard from "./pages/Dashboard";
 import TaskDetail from "./pages/TaskDetail";
 import { AuthContext } from "./context/authContext";
 
-// ✅ Protected Route Component
+// Protected Route Component
 const ProtectedRoute = ({ children }) => {
-  const { token } = useContext(AuthContext);
+  const { isAuthenticated, isLoading } = useContext(AuthContext);
 
-  if (!token) {
-    return <Navigate to="/" />;
+  if (isLoading) {
+    return <p className="p-6 text-center">Restoring your session...</p>;
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
   }
 
   return children;
 };
 
-// ✅ Main App Component
+// Main App Component
 const App = () => {
   return (
     <BrowserRouter>
       <Routes>
-        {/* ✅ Public Route */}
-        <Route path="/" element={<Login />} />
+        {/* Home and public routes */}
+        <Route
+          path="/"
+          element={<Navigate to="/dashboard" replace />}
+        />
+        <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        {/* ✅ Protected Route */}
+        {/* Protected Route */}
         <Route
           path="/dashboard"
           element={
@@ -44,8 +52,8 @@ const App = () => {
           }
         />
 
-        {/* ✅ Catch-all (optional, good practice) */}
-        <Route path="*" element={<Navigate to="/" />} />
+        {/* Catch-all */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );

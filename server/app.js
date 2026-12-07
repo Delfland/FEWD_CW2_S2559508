@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import cookieParser from "cookie-parser";
 
 import taskRoutes from "./routes/tasks.js";
 import userRoutes from "./routes/users.js";
@@ -7,8 +8,14 @@ import { removeLegacyActualHours } from "./db/database.js";
 
 const app = express();
 
-app.use(cors());
+app.use(
+  cors({
+    origin: process.env.FRONTEND_ORIGIN || "http://localhost:5173",
+    credentials: true,
+  })
+);
 app.use(express.json());
+app.use(cookieParser());
 
 // ROUTES
 app.use("/api/tasks", taskRoutes);

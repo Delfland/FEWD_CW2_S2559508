@@ -1,11 +1,11 @@
 import { taskDB } from "../db/database.js";
 import { v4 as uuidv4 } from "uuid";
 
-// ✅ Allowed values (important for validation)
+// Allowed values (important for validation)
 const VALID_STATUS = ["not-started", "underway", "completed"];
 const VALID_PRIORITY = ["low", "medium", "high"];
 
-// ✅ CREATE TASK
+// CREATE TASK
 export const createTask = async (task) => {
   if (!Number.isInteger(task.estimatedHours) || task.estimatedHours <= 0) {
     throw new Error("Estimated hours must be a positive whole number");
@@ -39,11 +39,11 @@ export const createTask = async (task) => {
   return taskDB.insert(newTask);
 };
 
-// ✅ GET TASKS
+// GET TASKS
 export const getTasksByUser = (userId, filters = {}) => {
   const query = { userId };
 
-  // ✅ filtering
+  // filtering
   if (filters.module) query.module = filters.module;
   if (filters.priority) query.priority = filters.priority;
   if (filters.status) query.status = filters.status;
@@ -53,7 +53,7 @@ export const getTasksByUser = (userId, filters = {}) => {
 
 export const getTaskById = (id, userId) => taskDB.findOne({ _id: id, userId });
 
-// ✅ UPDATE TASK
+// UPDATE TASK
 export const updateTask = async (id, userId, update) => {
   const existingTask = await getTaskById(id, userId);
   if (!existingTask) return null;
@@ -168,10 +168,10 @@ export const updateTask = async (id, userId, update) => {
   return result ? getTaskById(id, userId) : null;
 };
 
-// ✅ DELETE TASK
+// DELETE TASK
 export const deleteTask = (id, userId) => taskDB.remove({ _id: id, userId });
 
-// ✅ UPDATE STATUS (more robust)
+// UPDATE STATUS (more robust)
 export const updateStatus = async (id, userId, status) => {
   if (!VALID_STATUS.includes(status)) {
     throw new Error("Invalid status value");

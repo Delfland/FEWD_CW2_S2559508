@@ -1,32 +1,33 @@
-import { userDB, taskDB } from "./database.js";
-import bcrypt from "bcrypt";
+import { taskDB } from "./database.js";
+import { UserModel } from "../models/userModel.js";
 
-// ✅ Create or get existing user
 const seedUser = async () => {
-  let user = await userDB.findOne({ username: "testuser" });
+  const credentials = {
+    name: "Test User",
+    email: "testuser@gcu.ac.uk",
+    password: "password123",
+  };
+  const existingUser =
+    (await UserModel.findByEmail(credentials.email)) ||
+    (await UserModel.findByUsername("testuser"));
 
-  if (user) {
-    console.log("✅ User already exists:", user._id);
+  if (existingUser) {
+    const user = await UserModel.update(existingUser._id, credentials);
+    console.log("Updated seeded user:", user._id);
     return user;
   }
 
-  const hashedPassword = await bcrypt.hash("password123", 10);
-
-  user = await userDB.insert({
-    username: "testuser",
-    password: hashedPassword,
-  });
-
-  console.log("✅ Created user:", user._id);
+  const user = await UserModel.create(credentials);
+  console.log("Created seeded user:", user._id);
   return user;
 };
 
-// ✅ Seed tasks linked to the correct user
+// Seed tasks linked to the correct user
 const seedTasks = async (userId) => {
-  // ✅ clear existing tasks to prevent mismatches
+  // Clear existing tasks to prevent mismatches
   await taskDB.remove({}, { multi: true });
 
-  console.log("🧹 Cleared old tasks");
+  console.log("Cleared old tasks");
 
   const tasks = [
     {
@@ -75,28 +76,28 @@ const seedTasks = async (userId) => {
 
   await taskDB.insert(tasks);
 
-  console.log(`✅ Seeded ${tasks.length} tasks for user: ${userId}`);
+  console.log(`Seeded ${tasks.length} tasks for user: ${userId}`);
 };
 
-// ✅ Run seed process
+// Run seed process
 const runSeed = async () => {
   try {
-    console.log("🌱 Starting seed process...");
+    console.log("Starting seed process...");
 
     const user = await seedUser();
 
     await seedTasks(user._id);
 
-    console.log("🎉 Seeding complete");
+    console.log("Seeding complete");
     console.log("----------------------------------");
     console.log("LOGIN DETAILS:");
-    console.log("username: testuser");
+    console.log("email: testuser@gcu.ac.uk");
     console.log("password: password123");
     console.log("----------------------------------");
 
     process.exit();
   } catch (err) {
-    console.error("❌ Seed error:", err);
+    console.error("Seed error:", err);
     process.exit(1);
   }
 };

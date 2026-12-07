@@ -44,7 +44,7 @@ const TaskList = ({ tasks, filters, onCreateTask, onDeleteTask }) => {
       task.status !== "completed" &&
       typeof task.deadline === "string" &&
       task.deadline < todayKey;
-    if (showOverdue !== isOverdue) return false;
+    if (showOverdue && !isOverdue) return false;
 
     const searchTerm = filters.search.trim().toLocaleLowerCase();
     const matchesSearch =
@@ -143,7 +143,7 @@ const TaskList = ({ tasks, filters, onCreateTask, onDeleteTask }) => {
               }}
               type="checkbox"
             />
-            Show completed tasks
+            Include completed tasks
           </label>
           <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
             <input

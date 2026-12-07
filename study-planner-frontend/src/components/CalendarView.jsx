@@ -17,27 +17,27 @@ const CalendarTask = ({ task, deletingTaskId, onRequestDelete }) => {
   const isCompleted = task.status === "completed";
 
   return (
-  <div className={`flex min-w-0 items-start gap-1 rounded px-1.5 py-1 ${isCompleted ? "bg-slate-100" : "bg-deep-indigo/5"}`}>
-    <Link
-      className={`min-w-0 flex-1 break-words text-xs font-medium hover:underline ${isCompleted ? "text-slate-600" : "text-deep-indigo"}`}
-      to={`/tasks/${encodeURIComponent(task._id)}`}
-    >
-      {task.title}
-      <span className="ml-1 whitespace-nowrap text-slate-500">
-        {getTaskCompletionPercentage(task)}%
-      </span>
-    </Link>
-    <button
-      aria-label={`Delete ${task.title}`}
-      className="grid size-7 shrink-0 place-items-center rounded text-slate-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
-      disabled={deletingTaskId !== null}
-      onClick={() => onRequestDelete(task)}
-      title="Delete task"
-      type="button"
-    >
-      <FontAwesomeIcon aria-hidden="true" className="size-4" icon={faTrashCan} />
-    </button>
-  </div>
+    <div className={`flex min-w-0 flex-col gap-1 rounded px-1.5 py-1 ${isCompleted ? "bg-slate-100" : "bg-deep-indigo/5"}`}>
+      <button
+        aria-label={`Delete ${task.title}`}
+        className="grid size-7 shrink-0 place-items-center self-end rounded text-slate-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+        disabled={deletingTaskId !== null}
+        onClick={() => onRequestDelete(task)}
+        title="Delete task"
+        type="button"
+      >
+        <FontAwesomeIcon aria-hidden="true" className="size-4" icon={faTrashCan} />
+      </button>
+      <Link
+        className={`min-w-0 break-words text-xs font-medium hover:underline ${isCompleted ? "text-slate-600" : "text-deep-indigo"}`}
+        to={`/tasks/${encodeURIComponent(task._id)}`}
+      >
+        {task.title}
+        <span className="block whitespace-nowrap text-slate-500">
+          {getTaskCompletionPercentage(task)}%
+        </span>
+      </Link>
+    </div>
   );
 };
 
@@ -135,7 +135,7 @@ const CalendarView = ({ tasks, deletingTaskId, onRequestDelete, emptyMessage }) 
                 day: "numeric",
                 year: "numeric",
               }).format(date)}
-              className="min-h-24 border-b border-r border-slate-200 p-1.5 sm:p-2"
+              className="min-h-24 border-b border-r border-slate-200 p-1"
               key={dateKey}
             >
               <p className={`mb-1 text-right text-xs ${isToday ? "font-bold text-deep-indigo" : "text-slate-600"}`}>

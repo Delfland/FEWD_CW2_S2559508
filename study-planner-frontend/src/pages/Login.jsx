@@ -10,7 +10,7 @@ const Login = () => {
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [form, setForm] = useState({
-    username: "",
+    email: "",
     password: "",
   });
 
@@ -20,13 +20,8 @@ const Login = () => {
     setIsSubmitting(true);
 
     try {
-      const data = await loginUser(form);
-
-      if (!data.token) {
-        throw new Error("The server did not return an authentication token.");
-      }
-
-      login(data.token);
+      await loginUser(form);
+      login();
       navigate("/dashboard");
     } catch (err) {
       setError(
@@ -55,27 +50,30 @@ const Login = () => {
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Welcome back</h1>
         <p className="mt-2 text-sm text-slate-500">Sign in to continue your study journey.</p>
 
-        <form className="mt-8 space-y-5" onSubmit={submit}>
+        <form autoComplete="off" className="mt-8 space-y-5" onSubmit={submit}>
           <label className="block text-sm font-medium text-slate-700">
-            Username
+            Email
             <input
-              autoComplete="username"
+              type="email"
+              autoComplete="off"
               required
               className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-deep-indigo focus:ring-4 focus:ring-deep-indigo/10"
-              placeholder="Your username"
-              onChange={(e) => setForm({ ...form, username: e.target.value })}
+              placeholder="you@example.com"
+              value={form.email}
+              onChange={(e) => setForm((current) => ({ ...current, email: e.target.value }))}
             />
           </label>
 
           <label className="block text-sm font-medium text-slate-700">
             Password
             <input
-              autoComplete="current-password"
+              autoComplete="off"
               required
               className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-deep-indigo focus:ring-4 focus:ring-deep-indigo/10"
               type="password"
               placeholder="Your password"
-              onChange={(e) => setForm({ ...form, password: e.target.value })}
+              value={form.password}
+              onChange={(e) => setForm((current) => ({ ...current, password: e.target.value }))}
             />
           </label>
 

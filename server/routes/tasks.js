@@ -9,17 +9,17 @@ import {
   updateStatus,
 } from "../models/taskModel.js";
 
-import { authenticate } from "../middleware/auth.js";
+import { requireAuth } from "../middleware/auth.js";
 import { unlockAchievementsForUser } from "../models/achievementModel.js";
 
 const router = express.Router();
 
-// ✅ CREATE TASK
-router.post("/", authenticate, async (req, res) => {
+// CREATE TASK
+router.post("/", requireAuth, async (req, res) => {
   try {
     const task = await createTask({
       ...req.body,
-      userId: req.user.userId,
+      userId: req.user._id,
     });
 
     res.json(task);
@@ -28,10 +28,10 @@ router.post("/", authenticate, async (req, res) => {
   }
 });
 
-// ✅ GET USER TASKS
-router.get("/", authenticate, async (req, res) => {
+// GET USER TASKS
+router.get("/", requireAuth, async (req, res) => {
   try {
-    const tasks = await getTasksByUser(req.user.userId);
+    const tasks = await getTasksByUser(req.user._id);
     res.json(tasks);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -39,9 +39,9 @@ router.get("/", authenticate, async (req, res) => {
 });
 
 // GET ONE USER TASK
-router.get("/:id", authenticate, async (req, res) => {
+router.get("/:id", requireAuth, async (req, res) => {
   try {
-    const task = await getTaskById(req.params.id, req.user.userId);
+    const task = await getTaskById(req.params.id, req.user._id);
 
     if (!task) {
       return res.status(404).json({ error: "Task not found" });
@@ -53,10 +53,10 @@ router.get("/:id", authenticate, async (req, res) => {
   }
 });
 
-// ✅ UPDATE TASK
-router.put("/:id", authenticate, async (req, res) => {
+// UPDATE TASK
+router.put("/:id", requireAuth, async (req, res) => {
   try {
-    const task = await updateTask(req.params.id, req.user.userId, req.body);
+    const task = await updateTask(req.params.id, req.user._id, req.body);
 
     if (!task) {
       return res.status(404).json({ error: "Task not found" });
@@ -64,7 +64,7 @@ router.put("/:id", authenticate, async (req, res) => {
 
     const unlockedAchievements =
       req.body.status === "completed" && task.status === "completed"
-        ? await unlockAchievementsForUser(req.user.userId)
+        ? await unlockAchievementsForUser(req.user._id)
         : [];
 
     res.json({ ...task, unlockedAchievements });
@@ -73,10 +73,10 @@ router.put("/:id", authenticate, async (req, res) => {
   }
 });
 
-// ✅ DELETE TASK
-router.delete("/:id", authenticate, async (req, res) => {
+// DELETE TASK
+router.delete("/:id", requireAuth, async (req, res) => {
   try {
-    const deletedCount = await deleteTask(req.params.id, req.user.userId);
+    const deletedCount = await deleteTask(req.params.id, req.user._id);
 
     if (!deletedCount) {
       return res.status(404).json({ error: "Task not found" });
@@ -88,13 +88,13 @@ router.delete("/:id", authenticate, async (req, res) => {
   }
 });
 
-// ✅ CHANGE STATUS
+// CHANGE STATUS
 
-router.patch("/:id/status", authenticate, async (req, res) => {
+router.patch("/:id/status", requireAuth, async (req, res) => {
   try {
     const task = await updateStatus(
       req.params.id,
-      req.user.userId,
+      req.user._id,
       req.body.status
     );
 
@@ -104,7 +104,7 @@ router.patch("/:id/status", authenticate, async (req, res) => {
 
     const unlockedAchievements =
       req.body.status === "completed" && task.status === "completed"
-        ? await unlockAchievementsForUser(req.user.userId)
+        ? await unlockAchievementsForUser(req.user._id)
         : [];
 
     res.json({ message: "Status updated", unlockedAchievements });
